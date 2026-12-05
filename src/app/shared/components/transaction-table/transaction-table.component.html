@@ -1,0 +1,97 @@
+
+<div class="panel transactions-panel">
+
+  <div class="panel-header">
+
+    <h5>Recent Transactions</h5>
+
+    <div class="transaction-actions">
+
+      <button class="btn btn-light btn-sm">
+        <i class="bi bi-calendar3"></i>
+        This Month
+      </button>
+
+      <button class="btn btn-light btn-sm">
+        <i class="bi bi-sliders"></i>
+        Filter
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="table-responsive">
+
+    <table class="table transaction-table">
+
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Category</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @for (transaction of filteredTransactions; track $index) {
+
+          <tr>
+
+            <td>{{ transaction.date }}</td>
+
+            <td class="description-cell">
+              {{ transaction.description }}
+            </td>
+
+            <td>{{ transaction.category }}</td>
+
+            <td
+              [class.credit-amount]="transaction.type === 'CREDIT'"
+              [class.debit-amount]="transaction.type === 'DEBIT'">
+
+              {{ transaction.type === 'CREDIT' ? '+' : '-' }}
+              {{ transaction.amount | currency:'INR':'symbol':'1.2-2' }}
+
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="transaction.status.toLowerCase()">
+
+                {{ transaction.status }}
+
+              </span>
+            </td>
+
+            <td>
+              <button class="icon-button"
+                      aria-label="Transaction actions">
+                <i class="bi bi-three-dots-vertical"></i>
+              </button>
+            </td>
+
+          </tr>
+
+        } @empty {
+
+          <tr>
+            <td colspan="6" class="text-center py-4">
+              No transactions found.
+            </td>
+          </tr>
+
+        }
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

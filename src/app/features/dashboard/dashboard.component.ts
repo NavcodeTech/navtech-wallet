@@ -3,41 +3,45 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
+  inject,
   OnDestroy,
   ViewChild
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+
 import {
   Chart,
   ChartConfiguration,
   registerables
 } from 'chart.js';
 
+import {
+  DashboardStat,
+  MenuItem,
+  Transaction
+} from '../../shared/models/dashboard.model';
+
+import { SidebarComponent } from '../../shared/components/sidebar/sidebar.component';
+import { TopbarComponent } from '../../shared/components/topbar/topbar.component';
+import { StatCardComponent } from '../../shared/components/stat-card/stat-card.component';
+import { TransactionTableComponent } from '../../shared/components/transaction-table/transaction-table.component';
+import { WalletBalance, WalletTransaction } from '../../shared/models/wallet.model';
+import { WalletService } from '../../core/services/wallet.service';
+
 Chart.register(...registerables);
-
-interface DashboardStat {
-  title: string;
-  amount: string;
-  icon: string;
-  color: string;
-  change: string;
-}
-
-interface Transaction {
-  date: string;
-  description: string;
-  category: string;
-  amount: number;
-  type: 'CREDIT' | 'DEBIT';
-  status: 'SUCCESS' | 'PENDING' | 'FAILED';
-}
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule],
-  templateUrl: './dashboard.html',
-  styleUrl: './dashboard.scss'
+  imports: [
+    CommonModule,
+    SidebarComponent,
+    TopbarComponent,
+    StatCardComponent,
+    TransactionTableComponent
+  ],
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.scss'
 })
 export class DashboardComponent implements AfterViewInit, OnDestroy {
 
@@ -50,7 +54,96 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 
   searchText = '';
 
-  menuItems = [
+  mobileMenuOpen = false;
+
+  private walletService = inject(WalletService);
+
+  walletBalance: WalletBalance | null = null;
+
+  isBalanceLoading = false;
+
+  balanceError: string | null = null;
+
+  transactions: Transaction[] = [];
+  isTransactionsLoading = false;
+  transactionError: string | null = null;
+
+  ngOnInit(): void {
+    this.loadWalletBalance();
+    this.loadTransactions();
+    this.loadStaticTransactions();
+  }
+
+  loadWalletBalance(): void {
+
+  this.isBalanceLoading = true;
+  this.balanceError = null;
+
+  this.walletService.getBalance().subscribe({
+
+    next: (response) => {
+      this.walletBalance = response;
+      this.isBalanceLoading = false;
+
+      console.log('Wallet balance:', response);
+    },
+
+    error: (error) => {
+      this.isBalanceLoading = false;
+
+      this.balanceError =
+        error.status === 401 || error.status === 403
+          ? 'Authentication failed. Please log in again.'
+          : 'Unable to load wallet balance. Please try again.';
+
+      console.error('Wallet API error:', error);
+    }
+
+  });
+  }
+
+  loadTransactions(): void {
+
+  this.isTransactionsLoading = true;
+  this.transactionError = null;
+
+  this.walletService.getTransactionHistory().subscribe({
+
+    next: (response: WalletTransaction[]) => {
+      this.transactions = response.map(transaction => this.mapTransaction(transaction));
+      this.isTransactionsLoading = false;
+    },
+
+    error: (error) => {
+      console.error('Transaction history error:', error);
+
+      this.transactionError =
+        error.error?.message ?? 'Unable to load transactions';
+
+      this.isTransactionsLoading = false;
+    }
+  });
+  }
+
+  private mapTransaction(transaction: WalletTransaction): Transaction {
+    const status =
+      transaction.status === 'PENDING' ||
+      transaction.status === 'FAILED'
+        ? transaction.status
+        : 'SUCCESS';
+
+    return {
+      date: transaction.createdAt,
+      createdAt: transaction.createdAt,
+      description: transaction.description ?? 'Wallet transaction',
+      category: transaction.category ?? 'General',
+      amount: transaction.amount,
+      type: transaction.type === 'CREDIT' ? 'CREDIT' : 'DEBIT',
+      status
+    };
+  }
+
+  menuItems: MenuItem[] = [
     { name: 'Dashboard', icon: 'bi-grid' },
     { name: 'Accounts', icon: 'bi-wallet2' },
     { name: 'Transactions', icon: 'bi-arrow-left-right' },
@@ -97,10 +190,11 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
       change: '2 pending'
     }
   ];
-
-  transactions: Transaction[] = [
+  
+  loadStaticTransactions(): void {
+  this.transactions.push(
     {
-      date: 'Jan 08, 2026',
+      createdAt: 'Jan 08, 2026',
       description: 'Amazon Purchase',
       category: 'Shopping',
       amount: 120.50,
@@ -108,7 +202,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
       status: 'PENDING'
     },
     {
-      date: 'Jan 07, 2026',
+      createdAt: 'Jan 07, 2026',
       description: 'Salary Credit',
       category: 'Income',
       amount: 3500,
@@ -116,7 +210,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
       status: 'SUCCESS'
     },
     {
-      date: 'Jan 06, 2026',
+      createdAt: 'Jan 06, 2026',
       description: 'Electricity Bill',
       category: 'Utilities',
       amount: 85,
@@ -124,7 +218,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
       status: 'PENDING'
     },
     {
-      date: 'Jan 05, 2026',
+      createdAt: 'Jan 05, 2026',
       description: 'Netflix Subscription',
       category: 'Entertainment',
       amount: 15.99,
@@ -132,7 +226,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
       status: 'SUCCESS'
     },
     {
-      date: 'Jan 04, 2026',
+      createdAt: 'Jan 04, 2026',
       description: 'Bank Transfer',
       category: 'Transfer',
       amount: 500,
@@ -140,14 +234,15 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
       status: 'FAILED'
     },
     {
-      date: 'Jan 03, 2026',
+      createdAt: 'Jan 03, 2026',
       description: 'Wallet Recharge',
       category: 'Add Money',
       amount: 1000,
       type: 'CREDIT',
       status: 'SUCCESS'
     }
-  ];
+  );
+  }
 
   quickActions = [
     { name: 'Send Money', icon: 'bi-send' },
@@ -158,22 +253,28 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
     { name: 'Add Balance', icon: 'bi-plus-lg' }
   ];
 
-  get filteredTransactions(): Transaction[] {
-    const search = this.searchText.trim().toLowerCase();
-
-    if (!search) {
-      return this.transactions;
-    }
-
-    return this.transactions.filter(transaction =>
-      transaction.description.toLowerCase().includes(search) ||
-      transaction.category.toLowerCase().includes(search) ||
-      transaction.status.toLowerCase().includes(search)
-    );
-  }
-
   ngAfterViewInit(): void {
     this.createFinanceChart();
+  }
+
+  selectMenu(name: string): void {
+    this.activeMenu = name;
+  }
+
+  updateSearch(value: string): void {
+    this.searchText = value;
+  }
+
+  toggleMobileMenu(): void {
+    this.mobileMenuOpen = !this.mobileMenuOpen;
+  }
+
+  closeMobileMenu(): void {
+    this.mobileMenuOpen = false;
+  }
+
+  handleQuickAction(action: string): void {
+    console.log(`${action} selected`);
   }
 
   private createFinanceChart(): void {
@@ -208,10 +309,6 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
         plugins: {
           legend: {
             display: false
-          },
-          tooltip: {
-            backgroundColor: '#172554',
-            padding: 12
           }
         },
         scales: {
@@ -241,18 +338,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
       }
     };
 
-    this.chart = new Chart(
-      this.financeChart.nativeElement,
-      config
-    );
-  }
-
-  selectMenu(name: string): void {
-    this.activeMenu = name;
-  }
-
-  handleQuickAction(action: string): void {
-    console.log(`${action} selected`);
+    this.chart = new Chart(this.financeChart.nativeElement, config);
   }
 
   ngOnDestroy(): void {

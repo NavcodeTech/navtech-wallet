@@ -1,0 +1,44 @@
+
+<header class="topbar">
+
+  <div class="title-section">
+
+    <button class="mobile-menu-button"
+            (click)="menuToggle.emit()"
+            aria-label="Open navigation">
+      <i class="bi bi-list"></i>
+    </button>
+
+    <div>
+      <h4>{{ title }}</h4>
+      <span class="welcome-text">Welcome back, Naveen!</span>
+    </div>
+
+  </div>
+
+  <div class="topbar-actions">
+
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+
+      <input
+        type="text"
+        placeholder="Search transactions..."
+        [value]="searchText"
+        (input)="onSearch($event)">
+    </div>
+
+    <button class="icon-button" aria-label="Notifications">
+      <i class="bi bi-bell"></i>
+      <span class="notification-dot"></span>
+    </button>
+
+    <button class="icon-button" aria-label="Language">
+      <i class="bi bi-globe"></i>
+    </button>
+
+    <div class="profile-avatar">NK</div>
+
+  </div>
+
+</header>

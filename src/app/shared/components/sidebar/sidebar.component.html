@@ -1,0 +1,65 @@
+
+<div class="sidebar-content">
+
+  <div class="brand">
+    <div class="brand-icon">
+      <i class="bi bi-graph-up-arrow"></i>
+    </div>
+    <span>NavTech</span>
+    <small>WALLET</small>
+
+    <button class="close-sidebar"
+            (click)="closeSidebar.emit()"
+            aria-label="Close navigation">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="sidebar-menu">
+    <p class="menu-heading">MAIN MENU</p>
+
+    @for (item of menuItems; track item.name) {
+      <button
+        class="menu-item"
+        [class.active]="activeMenu === item.name"
+        (click)="selectMenu(item.name)">
+
+        <i class="bi" [class]="item.icon"></i>
+        <span>{{ item.name }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="upgrade-card">
+    <div class="upgrade-icon">
+      <i class="bi bi-stars"></i>
+    </div>
+
+    <h5>Upgrade to Pro</h5>
+    <p>Unlock premium wallet features and exclusive benefits.</p>
+
+    <button class="btn btn-primary w-100">
+      Upgrade Plan
+    </button>
+  </div>
+
+  <div class="sidebar-bottom">
+    <p class="menu-heading">OTHERS</p>
+
+    <button class="menu-item">
+      <i class="bi bi-moon"></i>
+      <span>Dark Mode</span>
+    </button>
+
+    <button class="menu-item">
+      <i class="bi bi-gear"></i>
+      <span>Settings</span>
+    </button>
+
+    <button class="menu-item">
+      <i class="bi bi-headset"></i>
+      <span>Support</span>
+    </button>
+  </div>
+
+</div>

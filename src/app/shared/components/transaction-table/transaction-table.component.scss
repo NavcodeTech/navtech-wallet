@@ -1,0 +1,112 @@
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #f0f1f4;
+  border-radius: 13px;
+  padding: 19px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+
+  h5 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+  }
+}
+
+.transaction-actions {
+  display: flex;
+  gap: 8px;
+
+  button {
+    border: 1px solid #e9edf2;
+    font-size: 11px;
+    color: #515c6b;
+    white-space: nowrap;
+  }
+}
+
+.transaction-table {
+  font-size: 11px;
+  margin-bottom: 0;
+  white-space: nowrap;
+
+  th {
+    color: #778291;
+    font-weight: 600;
+    background: #f8f9fb;
+    padding: 13px 10px;
+    border-bottom: 1px solid #edf0f3;
+  }
+
+  td {
+    padding: 15px 10px;
+    vertical-align: middle;
+    border-color: #f0f1f4;
+    color: #3e4856;
+  }
+}
+
+.description-cell {
+  font-weight: 600;
+  color: #222b39 !important;
+}
+
+.credit-amount {
+  color: #1e9a78 !important;
+  font-weight: 650;
+}
+
+.debit-amount {
+  color: #263143 !important;
+}
+
+.status-badge {
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 10px;
+  font-weight: 600;
+
+  &.success {
+    background: #eaf6e9;
+    color: #448a46;
+  }
+
+  &.pending {
+    background: #fff7e3;
+    color: #b28c26;
+  }
+
+  &.failed {
+    background: #fdeaea;
+    color: #d65a5a;
+  }
+}
+
+.icon-button {
+  border: 0;
+  background: transparent;
+  color: #465365;
+  font-size: 16px;
+}
+
+@media (max-width: 768px) {
+  .panel {
+    padding: 14px;
+  }
+
+  .transaction-table {
+    min-width: 650px;
+  }
+}
