@@ -4,7 +4,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../api/api-const';
-import { TransactionResponse, WalletBalance, WalletTransaction } from '../../shared/models/wallet.model';
+import { TransactionResponse, WalletTransaction } from '../../shared/models/wallet.model';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +15,7 @@ export class WalletService {
 
   private readonly baseUrl = environment.walletApiUrl;
 
-  getBalance(): Observable<WalletBalance> {
+  getBalance(): Observable<number> {
 
     const endpoint = environment.endpoints.walletBalance;
 
@@ -23,7 +23,7 @@ export class WalletService {
       throw new Error('Wallet balance endpoint is not configured');
     }
 
-    return this.http.get<WalletBalance>(
+    return this.http.get<number>(
       `${this.baseUrl}${endpoint}`
     );
   }

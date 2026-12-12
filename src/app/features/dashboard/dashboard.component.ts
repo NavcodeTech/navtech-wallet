@@ -1,6 +1,7 @@
 
 import {
   AfterViewInit,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   inject,
@@ -57,6 +58,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
   mobileMenuOpen = false;
 
   private walletService = inject(WalletService);
+  private changeDetector = inject(ChangeDetectorRef);
 
   walletBalance: WalletBalance | null = null;
 
@@ -82,8 +84,9 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
   this.walletService.getBalance().subscribe({
 
     next: (response) => {
-      this.walletBalance = response;
+      this.walletBalance = { balance: response };
       this.isBalanceLoading = false;
+      this.changeDetector.markForCheck();
 
       console.log('Wallet balance:', response);
     },
@@ -96,6 +99,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
           ? 'Authentication failed. Please log in again.'
           : 'Unable to load wallet balance. Please try again.';
 
+      this.changeDetector.markForCheck();
       console.error('Wallet API error:', error);
     }
 
