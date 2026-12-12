@@ -56,7 +56,7 @@ export class WalletService {
       .set('amount', amount.toString());
 
     return this.http.post<TransactionResponse>(
-      `${this.baseUrl}/add-money`,
+      `${this.baseUrl}${environment.endpoints.addMoney}`,
       null,
       { params }
     );
@@ -86,7 +86,7 @@ export class WalletService {
       .set('amount', amount.toString());
 
     return this.http.post<TransactionResponse>(
-      `${this.baseUrl}/transfer`,
+      `${this.baseUrl}${environment.endpoints.transferMoney}`,
       null,
       { params }
     );
