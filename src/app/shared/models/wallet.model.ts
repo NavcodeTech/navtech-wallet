@@ -11,6 +11,13 @@ export interface WalletBalance {
   balance: number;
 }
 
+export interface WalletDetails {
+  userId: number;
+  username: string;
+  walletId: number;
+  balance: number;
+}
+
 export interface WalletTransaction {
   id: number;
   senderId: number | null;

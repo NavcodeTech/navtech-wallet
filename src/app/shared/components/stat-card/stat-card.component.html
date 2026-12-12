@@ -3,16 +3,16 @@
 
   <div class="stat-top">
 
-    <div class="stat-icon" [ngClass]="stat.color">
-      <i class="bi" [class]="stat.icon"></i>
+    <div class="stat-icon" [ngClass]="stat().color">
+      <i class="bi" [class]="stat().icon"></i>
     </div>
 
-    <span class="stat-title">{{ stat.title }}</span>
+    <span class="stat-title">{{ stat().title }}</span>
 
   </div>
 
-  <h3>{{ stat.amount }}</h3>
+  <h3>{{ stat().amount }}</h3>
 
-  <span class="stat-change">{{ stat.change }}</span>
+  <span class="stat-change">{{ stat().change }}</span>
 
 </div>

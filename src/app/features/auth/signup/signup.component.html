@@ -31,12 +31,12 @@
         <p>Enter your details to get started.</p>
       </div>
 
-      <div class="alert alert-danger" *ngIf="errorMessage">
-        {{ errorMessage }}
+      <div class="alert alert-danger" *ngIf="errorMessage()">
+        {{ errorMessage() }}
       </div>
 
-      <div class="alert alert-success" *ngIf="successMessage">
-        {{ successMessage }}
+      <div class="alert alert-success" *ngIf="successMessage()">
+        {{ successMessage() }}
       </div>
 
       <form [formGroup]="signupForm" (ngSubmit)="onSignup()">
@@ -105,9 +105,9 @@
         <button
           type="submit"
           class="btn btn-primary auth-submit"
-          [disabled]="loading">
+          [disabled]="loading()">
 
-          {{ loading ? 'Creating account...' : 'Create account' }}
+          {{ loading() ? 'Creating account...' : 'Create account' }}
         </button>
       </form>
 

@@ -1,5 +1,5 @@
 
-import { Component, Input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { Transaction } from '../../models/dashboard.model';
 
@@ -12,23 +12,21 @@ import { Transaction } from '../../models/dashboard.model';
 })
 export class TransactionTableComponent {
 
-  @Input() transactions: Transaction[] = [];
+  readonly transactions = input<Transaction[]>([]);
 
-  @Input() searchText = '';
+  readonly searchText = input('');
 
-  get filteredTransactions(): Transaction[] {
+  readonly filteredTransactions = computed(() => {
+    const search = this.searchText().trim().toLowerCase();
+    const transactions = this.transactions();
 
-    const search = this.searchText.trim().toLowerCase();
-
-    if (!search) {
-      return this.transactions;
-    }
-
-    return this.transactions.filter(transaction =>
-      transaction.description.toLowerCase().includes(search) ||
-      transaction.category.toLowerCase().includes(search) ||
-      transaction.status.toLowerCase().includes(search)
-    );
-  }
+    return search
+      ? transactions.filter(transaction =>
+          transaction.description.toLowerCase().includes(search) ||
+          transaction.category.toLowerCase().includes(search) ||
+          transaction.status.toLowerCase().includes(search)
+        )
+      : transactions;
+  });
 
 }

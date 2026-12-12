@@ -10,8 +10,8 @@
     </button>
 
     <div>
-      <h4>{{ title }}</h4>
-      <span class="welcome-text">Welcome back, Naveen!</span>
+      <h4>{{ title() }}</h4>
+      <span class="welcome-text">Welcome back, {{ userName() }}!</span>
     </div>
 
   </div>
@@ -24,7 +24,7 @@
       <input
         type="text"
         placeholder="Search transactions..."
-        [value]="searchText"
+        [value]="searchText()"
         (input)="onSearch($event)">
     </div>
 

@@ -4,7 +4,11 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../api/api-const';
-import { TransactionResponse, WalletTransaction } from '../../shared/models/wallet.model';
+import {
+  TransactionResponse,
+  WalletDetails,
+  WalletTransaction
+} from '../../shared/models/wallet.model';
 
 @Injectable({
   providedIn: 'root'
@@ -26,6 +30,16 @@ export class WalletService {
     return this.http.get<number>(
       `${this.baseUrl}${endpoint}`
     );
+  }
+
+  getWalletDetails(): Observable<WalletDetails> {
+    const endpoint = environment.endpoints.walletDetails;
+
+    if (!endpoint) {
+      throw new Error('Wallet details endpoint is not configured');
+    }
+
+    return this.http.get<WalletDetails>(`${this.baseUrl}${endpoint}`);
   }
 
    // Get logged-in user's transaction history

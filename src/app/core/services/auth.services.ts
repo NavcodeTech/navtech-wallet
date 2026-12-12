@@ -1,5 +1,5 @@
 
-import { Injectable, inject } from '@angular/core';
+import { computed, Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 
@@ -20,6 +20,7 @@ export class AuthService {
   private tokenService = inject(AuthTokenService);
 
   private readonly baseUrl = environment.authApiUrl;
+  readonly authenticated = computed(() => this.tokenService.isAuthenticated());
 
   login(request: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(
@@ -42,7 +43,7 @@ export class AuthService {
   }
 
   isAuthenticated(): boolean {
-    return this.tokenService.isAuthenticated();
+    return this.authenticated();
   }
 
   private saveTokenFromResponse(response: AuthResponse): void {

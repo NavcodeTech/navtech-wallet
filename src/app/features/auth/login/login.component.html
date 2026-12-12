@@ -31,8 +31,8 @@
         <p>Sign in to continue to your wallet.</p>
       </div>
 
-      <div class="alert alert-danger" *ngIf="errorMessage">
-        {{ errorMessage }}
+      <div class="alert alert-danger" *ngIf="errorMessage()">
+        {{ errorMessage() }}
       </div>
 
       <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
@@ -74,10 +74,10 @@
         <button
           type="submit"
           class="btn btn-primary auth-submit"
-          [disabled]="loading">
+          [disabled]="loading()">
 
-          <span *ngIf="!loading">Sign in</span>
-          <span *ngIf="loading">Signing in...</span>
+          <span *ngIf="!loading()">Sign in</span>
+          <span *ngIf="loading()">Signing in...</span>
         </button>
       </form>
 

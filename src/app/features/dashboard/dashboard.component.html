@@ -4,15 +4,15 @@
   <!-- SIDEBAR COMPONENT -->
   <app-sidebar
     [menuItems]="menuItems"
-    [activeMenu]="activeMenu"
-    [mobileOpen]="mobileMenuOpen"
-    [class.open]="mobileMenuOpen"
+    [activeMenu]="activeMenu()"
+    [mobileOpen]="mobileMenuOpen()"
+    [class.open]="mobileMenuOpen()"
     (menuSelected)="selectMenu($event)"
     (closeSidebar)="closeMobileMenu()">
   </app-sidebar>
 
   <!-- MOBILE BACKDROP -->
-  @if (mobileMenuOpen) {
+  @if (mobileMenuOpen()) {
     <div
       class="sidebar-backdrop"
       (click)="closeMobileMenu()">
@@ -23,8 +23,9 @@
 
     <!-- TOPBAR COMPONENT -->
     <app-topbar
-      [title]="activeMenu"
-      [searchText]="searchText"
+      [title]="activeMenu()"
+      [searchText]="searchText()"
+      [userName]="walletDetails()?.username ?? 'Naveen'"
       (searchChanged)="updateSearch($event)"
       (menuToggle)="toggleMobileMenu()">
     </app-topbar>
@@ -90,17 +91,17 @@
             </div>
 
             <h2>
-              @if (isBalanceLoading) {
+              @if (isBalanceLoading()) {
                 Loading...
-              } @else if (walletBalance) {
-                {{ walletBalance.balance | currency:'INR':'symbol':'1.2-2' }}
+              } @else if (walletDetails(); as details) {
+                {{ details.balance | currency:'INR':'symbol':'1.2-2' }}
               } @else {
                 --
               }
             </h2>
 
-            @if (balanceError) {
-              <p class="text-danger small">{{ balanceError }}</p>
+            @if (balanceError(); as error) {
+              <p class="text-danger small">{{ error }}</p>
             }
 
             <div class="card-bottom">
@@ -122,8 +123,8 @@
         <!-- TRANSACTION TABLE COMPONENT -->
         <app-transaction-table
           class="transactions-panel"
-          [transactions]="transactions"
-          [searchText]="searchText">
+          [transactions]="transactions()"
+          [searchText]="searchText()">
         </app-transaction-table>
 
         <!-- QUICK TRANSFER -->
@@ -133,23 +134,11 @@
             <h5>Quick Transfer</h5>
           </div>
 
-          <div class="quick-actions">
-
-            @for (action of quickActions; track action.name) {
-              <button
-                class="quick-action"
-                (click)="handleQuickAction(action.name)">
-
-                <div class="quick-action-icon">
-                  <i class="bi" [class]="action.icon"></i>
-                </div>
-
-                <span>{{ action.name }}</span>
-
-              </button>
-            }
-
-          </div>
+          <app-wallet-actions
+            [walletDetails]="walletDetails()"
+            (actionSelected)="handleQuickAction($event)"
+            (transactionSubmitted)="onTransactionSubmitted($event)">
+          </app-wallet-actions>
 
         </div>
 

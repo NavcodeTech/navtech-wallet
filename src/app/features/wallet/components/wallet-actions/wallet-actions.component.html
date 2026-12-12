@@ -1,0 +1,283 @@
+
+<div class="quick-actions">
+  @for (action of actions; track action.name) {
+    <button
+      type="button"
+      class="quick-action"
+      (click)="selectAction(action.name)">
+      <div class="quick-action-icon">
+        <i class="bi" [class]="action.icon"></i>
+      </div>
+      <span>{{ action.name }}</span>
+    </button>
+  }
+</div>
+
+@if (activeAction) {
+  <div class="wallet-modal-backdrop" (click)="close()">
+
+    <div
+      class="wallet-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="wallet-modal-title"
+      (click)="$event.stopPropagation()">
+
+      <div class="wallet-modal-header">
+        <div class="wallet-modal-title">
+          <div class="wallet-modal-icon"
+               [class.add-money-icon]="activeAction === 'ADD_MONEY'">
+            <i class="bi"
+               [class.bi-plus-lg]="activeAction === 'ADD_MONEY'"
+               [class.bi-arrow-up-right]="activeAction === 'TRANSFER'">
+            </i>
+          </div>
+
+          <div class="wallet-modal-heading">
+            <span class="wallet-modal-eyebrow">
+              {{ activeAction === 'ADD_MONEY' ? 'WALLET TOP-UP' : 'WALLET TRANSFER' }}
+            </span>
+            <h4 id="wallet-modal-title">
+            {{ activeAction === 'ADD_MONEY'
+                ? 'Add Money'
+                : 'Send Money' }}
+            </h4>
+
+            <p>
+              {{ activeAction === 'ADD_MONEY'
+                  ? 'Add funds to your NavTech wallet'
+                  : 'Transfer funds securely to another user' }}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="modal-close"
+          aria-label="Close dialog"
+          [disabled]="isSubmitting"
+          (click)="close()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      @if (!response) {
+
+        @if (activeAction === 'ADD_MONEY') {
+
+          <form [formGroup]="addMoneyForm"
+                (ngSubmit)="submitAddMoney()">
+
+            <div class="wallet-modal-body">
+
+              <div class="amount-entry">
+                <label class="form-label" for="add-money-amount">Amount to add</label>
+
+                <div class="currency-input">
+                  <span aria-hidden="true">₹</span>
+                  <input
+                    id="add-money-amount"
+                    type="number"
+                    class="form-control"
+                    formControlName="amount"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="0.00">
+                </div>
+
+                <small class="field-hint">Amount will be credited to your wallet.</small>
+
+                @if (addMoneyForm.get('amount')?.touched &&
+                     addMoneyForm.get('amount')?.invalid) {
+                  <small class="text-danger field-error">
+                  Enter a valid amount greater than zero.
+                  </small>
+                }
+              </div>
+
+              <div class="wallet-security-note">
+                <i class="bi bi-shield-check"></i>
+                <span>Your wallet top-up is processed securely.</span>
+              </div>
+
+            </div>
+
+            <div class="wallet-modal-footer">
+              <button type="button"
+                      class="btn btn-light"
+                      (click)="close()">
+                Cancel
+              </button>
+
+              <button type="submit"
+                      class="btn btn-primary modal-submit"
+                      [disabled]="isSubmitting">
+
+                <i class="bi bi-plus-lg"></i>
+                {{ isSubmitting ? 'Adding funds...' : 'Add money' }}
+
+              </button>
+            </div>
+
+          </form>
+
+        } @else {
+
+          <form [formGroup]="transferForm"
+                (ngSubmit)="submitTransfer()">
+
+            <div class="wallet-modal-body">
+
+              @if (walletDetails(); as wallet) {
+                <div class="available-balance">
+                  <div class="balance-icon">
+                    <i class="bi bi-wallet2"></i>
+                  </div>
+                  <div class="balance-copy">
+                    <span>Available wallet balance</span>
+                    <strong>{{ wallet.balance | currency:'INR':'symbol':'1.2-2' }}</strong>
+                  </div>
+                  <span class="balance-status">ACTIVE</span>
+                </div>
+              }
+
+              <div class="form-field">
+                <label class="form-label" for="transfer-receiver">Receiver user ID</label>
+
+                <div class="icon-input">
+                  <i class="bi bi-person"></i>
+                  <input
+                    id="transfer-receiver"
+                    type="number"
+                    class="form-control"
+                    formControlName="receiverId"
+                    min="1"
+                    (input)="lookupRecipient($event)"
+                    placeholder="Enter receiver ID">
+                </div>
+
+                <small class="field-hint">
+                  Demo lookup: try user IDs 1001, 1002, or 1003.
+                </small>
+
+                @if (transferForm.get('receiverId')?.touched &&
+                     transferForm.get('receiverId')?.invalid) {
+                  <small class="text-danger field-error">
+                    Enter a valid receiver ID.
+                  </small>
+                }
+
+                @if (recipient(); as recipientDetails) {
+                  <div class="recipient-found">
+                    <div class="recipient-preview">
+                      <div class="recipient-avatar">
+                        {{ recipientDetails.username.charAt(0) }}
+                      </div>
+                      <div class="recipient-copy">
+                        <span>RECIPIENT</span>
+                        <strong>{{ recipientDetails.username }}</strong>
+                        <small>User ID {{ recipientDetails.userId }}</small>
+                      </div>
+                      <span class="demo-badge">DEMO</span>
+                    </div>
+                    <small class="recipient-disclaimer">
+                      Demo name only; the transfer is sent to this user ID.
+                    </small>
+                  </div>
+                } @else if (recipientLookupMessage(); as lookupMessage) {
+                  <div class="recipient-not-found">
+                    <i class="bi bi-info-circle"></i>
+                    <span>{{ lookupMessage }}</span>
+                  </div>
+                }
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="transfer-amount">Amount to send</label>
+
+                <div class="currency-input">
+                  <span aria-hidden="true">₹</span>
+                  <input
+                    id="transfer-amount"
+                    type="number"
+                    class="form-control"
+                    formControlName="amount"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="0.00">
+                </div>
+
+                <small class="field-hint">Transfers are made in Indian rupees.</small>
+
+                @if (transferForm.get('amount')?.touched &&
+                     transferForm.get('amount')?.invalid) {
+                  <small class="text-danger field-error">
+                    Enter a valid amount greater than zero.
+                  </small>
+                }
+              </div>
+
+              <div class="wallet-security-note">
+                <i class="bi bi-shield-check"></i>
+                <span>Please verify the recipient and amount before continuing.</span>
+              </div>
+
+            </div>
+
+            <div class="wallet-modal-footer">
+              <button type="button"
+                      class="btn btn-light"
+                      (click)="close()">
+                Cancel
+              </button>
+
+              <button type="submit"
+                      class="btn btn-primary modal-submit"
+                      [disabled]="isSubmitting">
+
+                <i class="bi bi-arrow-up-right"></i>
+                {{ isSubmitting ? 'Sending...' : 'Send money' }}
+
+              </button>
+            </div>
+
+          </form>
+        }
+      }
+
+      @if (errorMessage) {
+        <div class="alert alert-danger mx-3">
+          {{ errorMessage }}
+        </div>
+      }
+
+      @if (response) {
+
+        <div class="wallet-modal-body text-center">
+
+          <div class="transaction-result-icon">
+            <i class="bi bi-clock-history"></i>
+          </div>
+
+          <h5 class="mt-3">Request Submitted</h5>
+
+          <h6 class="text-primary">{{ response.status }}</h6>
+
+          <p>{{ response.message }}</p>
+
+          <small>
+            Transaction ID: {{ response.transactionId }}
+          </small>
+
+        </div>
+
+        <div class="wallet-modal-footer">
+          <button class="btn btn-primary" (click)="close()">
+            Done
+          </button>
+        </div>
+      }
+
+    </div>
+  </div>
+}

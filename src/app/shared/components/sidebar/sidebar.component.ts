@@ -1,5 +1,5 @@
 
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { MenuItem } from '../../models/dashboard.model';
 
 @Component({
@@ -10,15 +10,15 @@ import { MenuItem } from '../../models/dashboard.model';
 })
 export class SidebarComponent {
 
-  @Input() menuItems: MenuItem[] = [];
+  readonly menuItems = input<MenuItem[]>([]);
 
-  @Input() activeMenu = 'Dashboard';
+  readonly activeMenu = input('Dashboard');
 
-  @Input() mobileOpen = false;
+  readonly mobileOpen = input(false);
 
-  @Output() menuSelected = new EventEmitter<string>();
+  readonly menuSelected = output<string>();
 
-  @Output() closeSidebar = new EventEmitter<void>();
+  readonly closeSidebar = output<void>();
 
   selectMenu(name: string): void {
     this.menuSelected.emit(name);

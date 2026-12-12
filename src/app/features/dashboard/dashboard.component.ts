@@ -1,12 +1,14 @@
 
 import {
   AfterViewInit,
-  ChangeDetectorRef,
   Component,
   ElementRef,
   inject,
   OnDestroy,
-  ViewChild
+  OnInit,
+  signal,
+  ViewChild,
+  viewChild
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -26,7 +28,8 @@ import { SidebarComponent } from '../../shared/components/sidebar/sidebar.compon
 import { TopbarComponent } from '../../shared/components/topbar/topbar.component';
 import { StatCardComponent } from '../../shared/components/stat-card/stat-card.component';
 import { TransactionTableComponent } from '../../shared/components/transaction-table/transaction-table.component';
-import { WalletBalance, WalletTransaction } from '../../shared/models/wallet.model';
+import { WalletActionsComponent } from '../wallet/components/wallet-actions/wallet-actions.component';
+import { TransactionResponse, WalletDetails, WalletTransaction } from '../../shared/models/wallet.model';
 import { WalletService } from '../../core/services/wallet.service';
 
 Chart.register(...registerables);
@@ -39,92 +42,89 @@ Chart.register(...registerables);
     SidebarComponent,
     TopbarComponent,
     StatCardComponent,
-    TransactionTableComponent
+    TransactionTableComponent,
+    WalletActionsComponent
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
-export class DashboardComponent implements AfterViewInit, OnDestroy {
+export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
-  @ViewChild('financeChart')
-  financeChart!: ElementRef<HTMLCanvasElement>;
+  readonly financeChart = viewChild.required<ElementRef<HTMLCanvasElement>>('financeChart');
+  @ViewChild(WalletActionsComponent) walletActions!: WalletActionsComponent;
 
   private chart?: Chart;
 
-  activeMenu = 'Dashboard';
-
-  searchText = '';
-
-  mobileMenuOpen = false;
+  readonly activeMenu = signal('Dashboard');
+  readonly searchText = signal('');
+  readonly mobileMenuOpen = signal(false);
 
   private walletService = inject(WalletService);
-  private changeDetector = inject(ChangeDetectorRef);
 
-  walletBalance: WalletBalance | null = null;
-
-  isBalanceLoading = false;
-
-  balanceError: string | null = null;
-
-  transactions: Transaction[] = [];
-  isTransactionsLoading = false;
-  transactionError: string | null = null;
+  readonly walletDetails = signal<WalletDetails | null>(null);
+  readonly isBalanceLoading = signal(false);
+  readonly balanceError = signal<string | null>(null);
+  readonly transactions = signal<Transaction[]>([]);
+  readonly isTransactionsLoading = signal(false);
+  readonly transactionError = signal<string | null>(null);
 
   ngOnInit(): void {
-    this.loadWalletBalance();
+    this.loadWalletDetails();
     this.loadTransactions();
     this.loadStaticTransactions();
   }
 
-  loadWalletBalance(): void {
+  loadWalletDetails(): void {
 
-  this.isBalanceLoading = true;
-  this.balanceError = null;
+  this.isBalanceLoading.set(true);
+  this.balanceError.set(null);
 
-  this.walletService.getBalance().subscribe({
+  this.walletService.getWalletDetails().subscribe({
 
     next: (response) => {
-      this.walletBalance = { balance: response };
-      this.isBalanceLoading = false;
-      this.changeDetector.markForCheck();
-
-      console.log('Wallet balance:', response);
+      this.walletDetails.set(response);
+      this.isBalanceLoading.set(false);
     },
 
     error: (error) => {
-      this.isBalanceLoading = false;
+      this.isBalanceLoading.set(false);
 
-      this.balanceError =
+      this.balanceError.set(
         error.status === 401 || error.status === 403
           ? 'Authentication failed. Please log in again.'
-          : 'Unable to load wallet balance. Please try again.';
+          : 'Unable to load wallet details. Please try again.'
+      );
 
-      this.changeDetector.markForCheck();
       console.error('Wallet API error:', error);
     }
 
   });
   }
 
+  onTransactionSubmitted(result: TransactionResponse): void {
+    console.log('Wallet transaction submitted:', result);
+    this.loadTransactions();
+  }
+
   loadTransactions(): void {
 
-  this.isTransactionsLoading = true;
-  this.transactionError = null;
+  this.isTransactionsLoading.set(true);
+  this.transactionError.set(null);
 
   this.walletService.getTransactionHistory().subscribe({
 
     next: (response: WalletTransaction[]) => {
-      this.transactions = response.map(transaction => this.mapTransaction(transaction));
-      this.isTransactionsLoading = false;
+      this.transactions.set(response.map(transaction => this.mapTransaction(transaction)));
+      this.isTransactionsLoading.set(false);
     },
 
     error: (error) => {
       console.error('Transaction history error:', error);
 
-      this.transactionError =
-        error.error?.message ?? 'Unable to load transactions';
-
-      this.isTransactionsLoading = false;
+      this.transactionError.set(
+        error.error?.message ?? 'Unable to load transactions'
+      );
+      this.isTransactionsLoading.set(false);
     }
   });
   }
@@ -147,7 +147,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
     };
   }
 
-  menuItems: MenuItem[] = [
+  readonly menuItems: MenuItem[] = [
     { name: 'Dashboard', icon: 'bi-grid' },
     { name: 'Accounts', icon: 'bi-wallet2' },
     { name: 'Transactions', icon: 'bi-arrow-left-right' },
@@ -157,7 +157,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
     { name: 'Beneficiaries', icon: 'bi-people' }
   ];
 
-  stats: DashboardStat[] = [
+  readonly stats: DashboardStat[] = [
     {
       title: 'Total Balance',
       amount: '₹24,850.75',
@@ -196,7 +196,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
   ];
   
   loadStaticTransactions(): void {
-  this.transactions.push(
+  this.transactions.update(transactions => [...transactions,
     {
       createdAt: 'Jan 08, 2026',
       description: 'Amazon Purchase',
@@ -245,40 +245,37 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
       type: 'CREDIT',
       status: 'SUCCESS'
     }
-  );
+  ]);
   }
-
-  quickActions = [
-    { name: 'Send Money', icon: 'bi-send' },
-    { name: 'Request Payment', icon: 'bi-arrow-down-left-circle' },
-    { name: 'Pay Bills', icon: 'bi-receipt' },
-    { name: 'Beneficiary', icon: 'bi-person-plus' },
-    { name: 'Subscription', icon: 'bi-credit-card' },
-    { name: 'Add Balance', icon: 'bi-plus-lg' }
-  ];
 
   ngAfterViewInit(): void {
     this.createFinanceChart();
   }
 
   selectMenu(name: string): void {
-    this.activeMenu = name;
+    this.activeMenu.set(name);
   }
 
   updateSearch(value: string): void {
-    this.searchText = value;
+    this.searchText.set(value);
   }
 
   toggleMobileMenu(): void {
-    this.mobileMenuOpen = !this.mobileMenuOpen;
+    this.mobileMenuOpen.update(open => !open);
   }
 
   closeMobileMenu(): void {
-    this.mobileMenuOpen = false;
+    this.mobileMenuOpen.set(false);
   }
 
   handleQuickAction(action: string): void {
-    console.log(`${action} selected`);
+    if (action === 'Add Balance' || action === 'Add Money') {
+      this.walletActions.openAddMoney();
+    }
+
+    if (action === 'Send Money' || action === 'Transfer') {
+      this.walletActions.openTransfer();
+    }
   }
 
   private createFinanceChart(): void {
@@ -342,7 +339,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
       }
     };
 
-    this.chart = new Chart(this.financeChart.nativeElement, config);
+    this.chart = new Chart(this.financeChart().nativeElement, config);
   }
 
   ngOnDestroy(): void {

@@ -8,6 +8,7 @@ export const environment = {
 
   endpoints: {
     walletBalance: '/wallet-service/balance',
+    walletDetails: '/wallet-service/wallet-details',
     transactions: '/wallet-service/history'
   }
 };

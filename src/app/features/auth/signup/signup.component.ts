@@ -1,5 +1,5 @@
 
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FormBuilder,
@@ -23,9 +23,9 @@ export class SignupComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  loading = false;
-  errorMessage = '';
-  successMessage = '';
+  readonly loading = signal(false);
+  readonly errorMessage = signal('');
+  readonly successMessage = signal('');
 
   signupForm = this.fb.nonNullable.group({
     username: ['', [Validators.required, Validators.minLength(3)]],
@@ -44,28 +44,30 @@ export class SignupComponent {
       this.signupForm.getRawValue();
 
     if (request.password !== confirmPassword) {
-      this.errorMessage = 'Passwords do not match.';
+      this.errorMessage.set('Passwords do not match.');
       return;
     }
 
-    this.loading = true;
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.loading.set(true);
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
     this.authService.signup(request).subscribe({
       next: (response) => {
-        this.loading = false;
-        this.successMessage =
-          response.message ?? 'Account created successfully. Please sign in.';
+        this.loading.set(false);
+        this.successMessage.set(
+          response.message ?? 'Account created successfully. Please sign in.'
+        );
 
         setTimeout(() => {
           this.router.navigate(['/login']);
         }, 1200);
       },
       error: (error) => {
-        this.loading = false;
-        this.errorMessage =
-          error.error?.message ?? 'Unable to create account. Please try again.';
+        this.loading.set(false);
+        this.errorMessage.set(
+          error.error?.message ?? 'Unable to create account. Please try again.'
+        );
       }
     });
   }

@@ -1,5 +1,5 @@
 
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 @Component({
   selector: 'app-topbar',
@@ -9,13 +9,15 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class TopbarComponent {
 
-  @Input() title = 'Dashboard';
+  readonly title = input('Dashboard');
 
-  @Input() searchText = '';
+  readonly searchText = input('');
 
-  @Output() searchChanged = new EventEmitter<string>();
+  readonly userName = input('Naveen');
 
-  @Output() menuToggle = new EventEmitter<void>();
+  readonly searchChanged = output<string>();
+
+  readonly menuToggle = output<void>();
 
   onSearch(event: Event): void {
     const value = (event.target as HTMLInputElement).value;

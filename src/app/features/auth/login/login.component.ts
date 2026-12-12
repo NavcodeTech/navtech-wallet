@@ -1,5 +1,5 @@
 
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FormBuilder,
@@ -23,8 +23,8 @@ export class LoginComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  loading = false;
-  errorMessage = '';
+  readonly loading = signal(false);
+  readonly errorMessage = signal('');
 
   loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -37,19 +37,20 @@ export class LoginComponent {
       return;
     }
 
-    this.loading = true;
-    this.errorMessage = '';
+    this.loading.set(true);
+    this.errorMessage.set('');
 
     this.authService.login(this.loginForm.getRawValue())
       .subscribe({
         next: () => {
-          this.loading = false;
+          this.loading.set(false);
           this.router.navigate(['/dashboard']);
         },
         error: (error) => {
-          this.loading = false;
-          this.errorMessage =
-            error.error?.message ?? 'Login failed. Please check your credentials.';
+          this.loading.set(false);
+          this.errorMessage.set(
+            error.error?.message ?? 'Login failed. Please check your credentials.'
+          );
         }
       });
   }

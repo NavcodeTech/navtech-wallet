@@ -1,5 +1,5 @@
 
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DashboardStat } from '../../models/dashboard.model';
 
@@ -12,7 +12,6 @@ import { DashboardStat } from '../../models/dashboard.model';
 })
 export class StatCardComponent {
 
-  @Input({ required: true })
-  stat!: DashboardStat;
+  readonly stat = input.required<DashboardStat>();
 
 }

@@ -193,47 +193,6 @@ app-sidebar {
   padding: 5px;
 }
 
-/* QUICK TRANSFER */
-
-.quick-actions {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.quick-action {
-  min-width: 0;
-  min-height: 83px;
-  border: 0;
-  border-radius: 9px;
-  background: #f7f8fa;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: #263143;
-  font-size: 10px;
-  transition: all 0.2s;
-
-  &:hover {
-    background: #edf2fc;
-    color: #203f86;
-    transform: translateY(-2px);
-  }
-}
-
-.quick-action-icon {
-  width: 29px;
-  height: 29px;
-  display: grid;
-  place-items: center;
-  background: white;
-  border-radius: 7px;
-  color: #203f86;
-  font-size: 16px;
-}
-
 /* REPORTS */
 
 .report-item {
